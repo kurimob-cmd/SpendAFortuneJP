@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPEND A FORTUNE JP — 60秒で1兆円、使い切れる？</title>
+<meta name="description" content="Can you spend ¥1,000,000,000,000 in 60 seconds? Buy onigiri, castles and every convenience store in Japan. Get your remaining balance as close to zero as you can.">
+<meta property="og:title" content="SPEND A FORTUNE JP — Can You Spend ¥1,000,000,000,000 in 60 Seconds?">
+<meta property="og:description" content="60 seconds. One trillion yen. Onigiri to castles to every convenience store in Japan. How close to ¥0 can you get? Daily challenge included.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kurimob-cmd.github.io/SpendAFortuneJP/">
+<meta name="twitter:card" content="summary">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0b1f14;--panel:#123524;--panel2:#173f2a;--ink:#f2fff6;--muted:#b9d8c4;--gold:#ffd54f;--green:#37d67a;--red:#ff5252;--line:#2a5c3e}
+body{margin:0;background:radial-gradient(120% 90% at 50% 0%,#175232 0%,var(--bg) 60%);color:var(--ink);
+ font-family:system-ui,-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif;min-height:100dvh;
+ display:flex;flex-direction:column;align-items:center;overscroll-behavior:none;transition:background .3s}
+body.danger{background:radial-gradient(120% 90% at 50% 0%,#6e1420 0%,#1c0508 65%)}
+body.nearzero{background:radial-gradient(120% 90% at 50% 0%,#7a5b00 0%,#191204 65%)}
+.wrap{width:min(96vw,560px);padding:10px 0 18px}
+header{text-align:center}
+h1{margin:2px 0 0;font-size:clamp(20px,6vw,28px);letter-spacing:2px;color:var(--gold);text-shadow:0 2px 0 #7a5b00,0 0 18px #ffd54f55}
+.sub{font-size:13px;color:var(--muted);margin-top:2px;font-weight:600}
+.toprow{display:flex;gap:8px;justify-content:center;align-items:center;margin:10px 0 8px;flex-wrap:wrap}
+.seg{display:flex;background:#00000055;border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--muted);font-weight:800;font-size:14px;padding:8px 16px;border-radius:999px;cursor:pointer;min-height:44px}
+.seg button[aria-pressed="true"]{background:var(--gold);color:#3a2b00}
+.iconbtn{border:1px solid var(--line);background:#00000055;color:var(--ink);border-radius:999px;min-width:44px;min-height:44px;font-size:16px;cursor:pointer;font-weight:700;padding:0 12px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#hud{position:sticky;top:0;z-index:5;background:#0b1f14e8;backdrop-filter:blur(6px);border:1px solid var(--line);
+ border-radius:16px;padding:10px 14px 12px;box-shadow:0 6px 24px #0008}
+body.danger #hud{background:#2a060be8;border-color:#8e2432}
+#balLabel{font-size:12px;letter-spacing:3px;color:var(--muted);font-weight:800;text-align:center}
+#balance{font-size:clamp(25px,8vw,44px);font-weight:900;text-align:center;line-height:1.05;font-variant-numeric:tabular-nums;
+ color:#fff;text-shadow:0 0 22px #37d67a66;white-space:nowrap}
+#balanceSub{text-align:center;color:var(--gold);font-weight:800;font-size:15px;min-height:20px}
+#timerRow{display:flex;align-items:center;gap:10px;margin-top:6px}
+#timer{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;min-width:86px}
+#timer small{font-size:14px;color:var(--muted)}
+body.danger #timer{color:var(--red)}
+#barWrap{flex:1;height:14px;background:#00000066;border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+#bar{height:100%;width:0%;background:linear-gradient(90deg,var(--green),var(--gold));transition:width .15s}
+#spentPct{font-size:13px;color:var(--muted);font-weight:700;min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+#hint{text-align:center;color:var(--muted);font-size:13px;margin:8px 0 2px;min-height:18px;font-weight:600}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.item{position:relative;border:2px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));
+ color:var(--ink);border-radius:14px;padding:10px 4px 8px;cursor:pointer;min-height:96px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:inherit}
+.item:active{transform:scale(.96)}
+.item .emo{font-size:34px;line-height:1.1}
+.item .nm{font-size:12.5px;font-weight:800;line-height:1.25;text-align:center}
+.item .pr{font-size:12px;color:var(--gold);font-weight:800;font-variant-numeric:tabular-nums}
+.item .cnt{position:absolute;top:5px;right:5px;background:var(--gold);color:#3a2b00;font-weight:900;font-size:12px;
+ border-radius:999px;padding:1px 8px;display:none}
+.item.bought{border-color:var(--gold)}
+.item.bought .cnt{display:block}
+.item.locked{opacity:.45;cursor:default;background:#0e2417}
+.item.locked .emo{filter:grayscale(1)}
+.item.cant{opacity:.38}
+.item.next{border-color:var(--gold);border-style:dashed;opacity:.85}
+.item.special{border-color:var(--gold);background:linear-gradient(180deg,#4a3a05,#2c2203)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+.item.pop{animation:pop .18s}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #ff525200}50%{box-shadow:0 0 0 6px #ff525255}}
+body.danger #hud{animation:pulse .5s infinite}
+.actions{display:flex;gap:8px;margin-top:12px}
+.actions button{flex:1;min-height:52px;border-radius:14px;border:2px solid var(--line);background:#00000055;color:var(--ink);
+ font-size:16px;font-weight:900;cursor:pointer;font-family:inherit}
+#checkout{background:linear-gradient(180deg,#ffe082,var(--gold));color:#3a2b00;border-color:#a97e00;flex:1.6}
+.actions button:disabled{opacity:.4;cursor:default}
+#bestLine{text-align:center;color:var(--muted);font-size:13px;margin-top:10px;font-weight:600;min-height:18px}
+footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:14px;line-height:1.7}
+footer a{color:var(--gold)}
+dialog{border:0;border-radius:18px;background:#10291a;color:var(--ink);width:min(94vw,460px);padding:18px;box-shadow:0 20px 60px #000c}
+dialog::backdrop{background:#000a}
+#rankBig{font-size:84px;font-weight:900;text-align:center;line-height:1;color:var(--gold);text-shadow:0 0 30px #ffd54f88}
+#resultTitle{text-align:center;font-size:20px;font-weight:900;margin:4px 0}
+#resultStats{text-align:center;color:var(--muted);font-weight:700;line-height:1.8;font-variant-numeric:tabular-nums}
+#receiptImg{width:100%;border-radius:8px;margin:12px 0;display:block}
+.dlgBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dlgBtns button{min-height:50px;border-radius:12px;border:2px solid var(--line);background:#00000055;color:var(--ink);
+ font-size:15px;font-weight:900;cursor:pointer;font-family:inherit}
+.dlgBtns .primary{background:linear-gradient(180deg,#ffe082,var(--gold));color:#3a2b00;border-color:#a97e00;grid-column:1/-1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<div class="wrap">
+<header>
+<h1>💸 SPEND A FORTUNE JP</h1>
+<div class="sub" id="tagline">60秒で1兆円、使い切れる？</div>
+</header>
+<div class="toprow">
+ <div class="seg" role="group" aria-label="mode">
+  <button id="modeFree" aria-pressed="true">FREE</button>
+  <button id="modeDaily" aria-pressed="false">DAILY</button>
+ </div>
+ <button class="iconbtn" id="langBtn" aria-label="Language">EN</button>
+ <button class="iconbtn" id="muteBtn" aria-label="Sound">🔊</button>
+</div>
+<div id="hud">
+ <div id="balLabel">のこり</div>
+ <div id="balance">¥1,000,000,000,000</div>
+ <div id="balanceSub"></div>
+ <div id="timerRow">
+  <div id="timer">60.0<small> sec</small></div>
+  <div id="barWrap"><div id="bar"></div></div>
+  <div id="spentPct">0%</div>
+ </div>
+</div>
+<div id="hint"></div>
+<div id="grid"></div>
+<div class="actions">
+ <button id="undoBtn" disabled>↩ もどす</button>
+ <button id="restartBtn">🔄 やりなおす</button>
+ <button id="checkout" disabled>🧾 けっさん！</button>
+</div>
+<div id="bestLine"></div>
+<footer>
+<span id="footNote">ブラウザだけ・登録不要・無料。データは端末の中だけ。</span><br>
+<a href="https://github.com/kurimob-cmd">kurimob-cmd</a> · SPEND A FORTUNE JP
+</footer>
+</div>
+
+<dialog id="resultDlg" aria-labelledby="resultTitle">
+ <div id="rankBig">S</div>
+ <div id="resultTitle"></div>
+ <div id="resultStats"></div>
+ <img id="receiptImg" alt="receipt">
+ <div class="dlgBtns">
+  <button class="primary" id="againBtn">🔄 もう1回</button>
+  <button id="saveBtn">🧾 レシート保存</button>
+  <button id="shareBtn">𝕏 で共有</button>
+  <button id="copyBtn">📋 コピー</button>
+  <button id="closeBtn">とじる</button>
+ </div>
+</dialog>
+<div class="sr" aria-live="polite" id="live"></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const fmt=n=>"¥"+Math.round(n).toLocaleString("en-US");
+/* id, emoji, ja, en, price, initiallyUnlocked */
+const ITEMS=[
+["umaibo","🍘","うまい棒","Umaibo Snack",12,1],
+["onigiri","🍙","おにぎり","Onigiri",147,1],
+["taiyaki","🐟","たい焼き","Taiyaki",200,1],
+["cup","🍜","カップ麺","Cup Noodles",236,1],
+["gyudon","🍚","牛丼","Gyudon Bowl",468,1],
+["ramen","🍥","ラーメン","Ramen",980,1],
+["sushi","🍣","寿司セット","Sushi Set",2980,1],
+["game","🎮","ゲームソフト","Video Game",7980,1],
+["bike","🚲","自転車","Bicycle",29800,1],
+["phone","📱","スマホ","Smartphone",128000,1],
+["vending","🥤","自動販売機","Vending Machine",850000,1],
+["kei","🚗","軽自動車","Kei Car",1480000,0],
+["watch","⌚","高級腕時計","Luxury Watch",3500000,0],
+["sports","🏎️","スポーツカー","Sports Car",18000000,0],
+["conv1","🏪","コンビニ1店","Convenience Store",30000000,0],
+["apt","🏢","東京のマンション","Tokyo Apartment",68000000,0],
+["jet","✈️","プライベートジェット","Private Jet",2980000000,0],
+["shinkansen","🚄","新幹線1編成","Shinkansen Train",4860000000,0],
+["island","🏝️","無人島","Desert Island",7900000000,0],
+["satellite","🛰️","人工衛星","Satellite",9700000000,0],
+["moon","🌕","月旅行","Moon Trip",12800000000,0],
+["castle","🏯","城","Castle",48700000000,1],
+["fuji","🗻","富士山入場料100年分","Mt. Fuji Admission ×100yrs",76800000000,0],
+["convall","🏪","コンビニ全店買い占め","Every Convenience Store in Japan",537400000000,0],
+["onecoin","🪙","1円玉","¥1 Coin",1,0],
+].map(a=>({id:a[0],emo:a[1],ja:a[2],en:a[3],price:a[4],init:!!a[5]}));
+const UNLOCK_ORDER=["kei","watch","sports","conv1","apt","jet","shinkansen","island","satellite","moon","fuji","convall","onecoin"];
+const DAILY_BUDGETS=[777777777777,555555555555,999999999999,123456789012,888888888888,666666666666,
+314159265358,271828182845,500000000000,987654321098,111111111111,800000000000];
+const FREE_BUDGET=1000000000000, TIME_LIMIT=60;
+const T={
+ja:{tag:"60秒で1兆円、使い切れる？",bal:"のこり",hintStart:"最初の買い物でタイマースタート！買うほど荒唐無稽な商品が解禁される",
+ hintRun:"残金をゼロに近づけろ！",undo:"↩ もどす",restart:"🔄 やりなおす",checkout:"🧾 けっさん！",
+ foot:"ブラウザだけ・登録不要・無料。データは端末の中だけ。",locked:"？？？",nextHint:"つぎに解禁",
+ dailyTag:n=>"デイリー #"+n+" — 今日の予算を使い切れる？",bestFree:r=>"FREEベスト残金 "+fmt(r),
+ bestDaily:r=>"今日のベスト残金 "+fmt(r),streak:s=>"🔥"+s+"日連続",
+ titles:{SS:"完全使い切り！！",S:"あと一歩の天才",A:"ほぼ使い切った！",B:"なかなかの散財",C:"まだまだ残ってる",D:"お金が余りすぎ",E:"1兆円、なめてた？"},
+ remaining:"残金",spent:"使った額",items:"買った数",time:"タイム",again:"🔄 もう1回",save:"🧾 レシート保存",
+ share:"𝕏 で共有",copy:"📋 コピー",copied:"コピーした！",close:"とじる",
+ shareText:(mode,rank,rem,grid)=>"SPEND A FORTUNE JP "+mode+"\n残金 "+fmt(rem)+" ランク"+rank+"\n"+grid+"\n60秒で1兆円、使い切れる？",
+ receipt:"レシート",total:"合計",thank:"ありがとうございました！"},
+en:{tag:"Can you spend ¥1 trillion in 60 seconds?",bal:"REMAINING",hintStart:"Timer starts on your first purchase! Buying unlocks more absurd items",
+ hintRun:"Get the balance as close to zero as you can!",undo:"↩ Undo",restart:"🔄 Restart",checkout:"🧾 CHECKOUT!",
+ foot:"Browser only · No sign-up · Free. Data stays on your device.",locked:"???",nextHint:"next unlock",
+ dailyTag:n=>"DAILY #"+n+" — Can you spend today's budget?",bestFree:r=>"FREE best remaining "+fmt(r),
+ bestDaily:r=>"Today's best remaining "+fmt(r),streak:s=>"🔥"+s+"-day streak",
+ titles:{SS:"PERFECT SPEND!!",S:"So close, genius",A:"Almost zero!",B:"Serious spender",C:"Still plenty left",D:"Way too much left",E:"¥1 trillion is no joke"},
+ remaining:"Remaining",spent:"Spent",items:"Items bought",time:"Time",again:"🔄 Play again",save:"🧾 Save receipt",
+ share:"Share on 𝕏",copy:"📋 Copy",copied:"Copied!",close:"Close",
+ shareText:(mode,rank,rem,grid)=>"SPEND A FORTUNE JP "+mode+"\nRemaining "+fmt(rem)+" Rank "+rank+"\n"+grid+"\nCan you spend ¥1,000,000,000,000 in 60 seconds?",
+ receipt:"RECEIPT",total:"TOTAL",thank:"Thank you!"}
+};
+let lang=localStorage.getItem("spendafortune.lang")||((navigator.language||"ja").startsWith("ja")?"ja":"en");
+let muted=localStorage.getItem("spendafortune.mute")==="1";
+let mode="free", budget=FREE_BUDGET, remaining=budget, counts={}, unlocked=new Set(),
+ history=[], started=false, finished=false, endAt=0, rafId=null, lastTickSec=-1, startAt=0, finalTime=0;
+
+function jstToday(){const n=new Date(Date.now()+9*3600*1000);return{y:n.getUTCFullYear(),m:n.getUTCMonth(),d:n.getUTCDate()};}
+function dailyInfo(){const t=jstToday();const days=Math.floor(Date.UTC(t.y,t.m,t.d)/86400000);
+ const no=days-20799;let h=days*2654435761>>>0;h^=h>>>13;
+ return{no,budget:DAILY_BUDGETS[h%DAILY_BUDGETS.length],key:t.y+"-"+(t.m+1)+"-"+t.d};}
+function rankOf(rem){if(rem===0)return"SS";if(rem<100)return"S";if(rem<10000)return"A";
+ if(rem<1000000)return"B";if(rem<100000000)return"C";if(rem<10000000000)return"D";return"E";}
+function subText(n){
+ if(lang==="ja"){if(n>=1e12)return (n/1e12).toFixed(4).replace(/0+$/,"").replace(/\.$/,"")+"兆円";
+  if(n>=1e8)return Math.floor(n/1e8).toLocaleString()+"億"+(Math.floor(n%1e8/1e4)?Math.floor(n%1e8/1e4).toLocaleString()+"万":"")+"円";
+  if(n>=1e4)return Math.floor(n/1e4).toLocaleString()+"万"+(n%1e4?(n%1e4).toLocaleString():"")+"円";return n.toLocaleString()+"円";}
+ if(n>=1e12)return "¥"+(n/1e12).toFixed(3)+" trillion";
+ if(n>=1e9)return "¥"+(n/1e9).toFixed(2)+" billion";
+ if(n>=1e6)return "¥"+(n/1e6).toFixed(2)+" million";return fmt(n);}
+
+/* --- sound --- */
+let AC=null;
+function beep(f,t0,dur,type,vol){if(muted)return;try{
+ AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;
+ g.gain.setValueAtTime(vol||.15,AC.currentTime+t0);
+ g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t0+dur);
+ o.connect(g).connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+dur);}catch(e){}}
+function coinSound(price){const tier=Math.min(12,Math.floor(Math.log10(price+1)));
+ beep(700+tier*90,0,.09,"square",.06);beep(1050+tier*110,.06,.14,"square",.06);
+ if(price>=1e10){beep(1560,.12,.2,"triangle",.12);beep(2090,.2,.3,"triangle",.12);}}
+function fanfare(rank){const base=(rank==="SS"||rank==="S")?[523,659,784,1047,1319]:
+ (rank==="A"||rank==="B")?[523,659,784,1047]:[392,440,494];
+ base.forEach((f,i)=>beep(f,i*.13,.35,"triangle",.14));}
+
+/* --- game --- */
+function reset(){
+ const di=dailyInfo();budget=mode==="daily"?di.budget:FREE_BUDGET;
+ remaining=budget;counts={};history=[];started=false;finished=false;lastTickSec=-1;finalTime=0;
+ unlocked=new Set(ITEMS.filter(i=>i.init).map(i=>i.id));
+ cancelAnimationFrame(rafId);
+ document.body.classList.remove("danger","nearzero");
+ $("timer").innerHTML=TIME_LIMIT.toFixed(1)+"<small> sec</small>";
+ renderAll();
+}
+function nextLocked(){return UNLOCK_ORDER.find(id=>!unlocked.has(id));}
+function renderGrid(){
+ const g=$("grid");g.innerHTML="";const nxt=nextLocked();
+ for(const it of ITEMS){
+  const b=document.createElement("button");const isU=unlocked.has(it.id);
+  b.className="item"+(counts[it.id]?" bought":"")+(isU?"":" locked")+(!isU&&it.id===nxt?" next":"")
+   +(it.id==="onecoin"&&isU?" special":"")+(isU&&it.price>remaining?" cant":"");
+  b.disabled=!isU||finished;
+  b.setAttribute("aria-label",isU?(lang==="ja"?it.ja:it.en)+" "+fmt(it.price):T[lang].locked);
+  b.innerHTML=isU
+   ?'<span class="cnt">×'+(counts[it.id]||0)+'</span><span class="emo">'+it.emo+'</span><span class="nm">'
+     +(lang==="ja"?it.ja:it.en)+'</span><span class="pr">'+fmt(it.price)+'</span>'
+   :'<span class="emo">🔒</span><span class="nm">'+T[lang].locked+'</span><span class="pr">'
+     +(it.id===nxt?T[lang].nextHint:"")+'</span>';
+  b.onclick=()=>buy(it,b);
+  g.appendChild(b);
+ }
+}
+function renderHud(){
+ $("balance").textContent=fmt(remaining);
+ $("balanceSub").textContent="≈ "+subText(remaining);
+ const pct=budget?((budget-remaining)/budget*100):0;
+ $("bar").style.width=pct+"%";$("spentPct").textContent=pct.toFixed(pct<10?2:1)+"%";
+ document.body.classList.toggle("nearzero",started&&!finished&&remaining<1000000);
+ $("undoBtn").disabled=!history.length||finished;
+ $("checkout").disabled=!started||finished;
+}
+function renderBest(){
+ const t=T[lang];let s="";
+ if(mode==="free"){const b=localStorage.getItem("spendafortune.bestFree");
+  if(b!==null)s=t.bestFree(+b);}
+ else{const di=dailyInfo();const raw=localStorage.getItem("spendafortune.daily");
+  if(raw){const d=JSON.parse(raw);if(d.key===di.key)s=t.bestDaily(d.remaining);
+   if(d.streak>1)s+=(s?" · ":"")+t.streak(d.streak);}}
+ $("bestLine").textContent=s;
+}
+function renderAll(){
+ const t=T[lang],di=dailyInfo();
+ document.documentElement.lang=lang;
+ $("tagline").textContent=mode==="daily"?t.dailyTag(di.no):t.tag;
+ $("balLabel").textContent=t.bal;
+ $("hint").textContent=finished?"":(started?t.hintRun:t.hintStart);
+ $("undoBtn").textContent=t.undo;$("restartBtn").textContent=t.restart;$("checkout").textContent=t.checkout;
+ $("footNote").textContent=t.foot;$("langBtn").textContent=lang==="ja"?"EN":"日本語";
+ $("muteBtn").textContent=muted?"🔇":"🔊";
+ $("modeFree").setAttribute("aria-pressed",mode==="free");
+ $("modeDaily").setAttribute("aria-pressed",mode==="daily");
+ renderHud();renderGrid();renderBest();
+}
+function startTimer(){
+ started=true;startAt=performance.now();endAt=startAt+TIME_LIMIT*1000;
+ $("hint").textContent=T[lang].hintRun;
+ const step=()=>{
+  if(finished)return;
+  const left=Math.max(0,(endAt-performance.now())/1000);
+  $("timer").innerHTML=left.toFixed(1)+"<small> sec</small>";
+  document.body.classList.toggle("danger",left<=10&&left>0);
+  const sec=Math.ceil(left);
+  if(left<=10&&left>0&&sec!==lastTickSec){lastTickSec=sec;beep(880,0,.07,"square",.05);}
+  if(left<=0){finish(TIME_LIMIT);return;}
+  rafId=requestAnimationFrame(step);
+ };
+ rafId=requestAnimationFrame(step);
+}
+function buy(it,btn){
+ if(finished||!unlocked.has(it.id))return;
+ if(it.price>remaining){beep(160,0,.15,"sawtooth",.07);
+  if(btn){btn.classList.remove("pop");void btn.offsetWidth;btn.classList.add("pop");}return;}
+ if(!started)startTimer();
+ remaining-=it.price;counts[it.id]=(counts[it.id]||0)+1;history.push(it.id);
+ const nxt=nextLocked();let justUnlocked=null;
+ if(nxt){unlocked.add(nxt);justUnlocked=nxt;}
+ coinSound(it.price);
+ renderHud();renderGrid();
+ const idx=ITEMS.indexOf(it);const nb=$("grid").children[idx];
+ if(nb){nb.classList.add("pop");}
+ if(justUnlocked){const j=ITEMS.find(i=>i.id===justUnlocked);
+  $("hint").textContent="🔓 "+(lang==="ja"?j.ja:j.en)+" "+fmt(j.price);
+  beep(1319,.05,.18,"triangle",.1);}
+ if(remaining===0)finish((performance.now()-startAt)/1000);
+}
+$("undoBtn").onclick=()=>{
+ if(!history.length||finished)return;
+ const id=history.pop();const it=ITEMS.find(i=>i.id===id);
+ remaining+=it.price;counts[id]--;if(!counts[id])delete counts[id];
+ beep(440,0,.08,"square",.05);renderHud();renderGrid();
+};
+$("restartBtn").onclick=()=>{beep(660,0,.08,"square",.05);reset();};
+$("checkout").onclick=()=>{if(started&&!finished)finish((performance.now()-startAt)/1000);};
+$("modeFree").onclick=()=>{mode="free";reset();};
+$("modeDaily").onclick=()=>{mode="daily";reset();};
+$("langBtn").onclick=()=>{lang=lang==="ja"?"en":"ja";localStorage.setItem("spendafortune.lang",lang);renderAll();};
+$("muteBtn").onclick=()=>{muted=!muted;localStorage.setItem("spendafortune.mute",muted?"1":"0");renderAll();};
+
+function gridEmoji(){
+ const pct=budget?(budget-remaining)/budget:0;const filled=Math.round(pct*10);
+ return "🟩".repeat(filled)+"⬜".repeat(10-filled);
+}
+function finish(elapsed){
+ finished=true;finalTime=Math.min(elapsed,TIME_LIMIT);
+ cancelAnimationFrame(rafId);
+ document.body.classList.remove("danger");
+ $("timer").innerHTML=Math.max(0,TIME_LIMIT-finalTime).toFixed(1)+"<small> sec</small>";
+ const rank=rankOf(remaining);fanfare(rank);
+ /* records */
+ if(mode==="free"){const b=localStorage.getItem("spendafortune.bestFree");
+  if(b===null||remaining<+b)localStorage.setItem("spendafortune.bestFree",String(remaining));}
+ else{const di=dailyInfo();let d={};
+  try{d=JSON.parse(localStorage.getItem("spendafortune.daily")||"{}");}catch(e){}
+  if(d.key!==di.key){const y=new Date(Date.UTC(jstToday().y,jstToday().m,jstToday().d)-86400000);
+   const yKey=y.getUTCFullYear()+"-"+(y.getUTCMonth()+1)+"-"+y.getUTCDate();
+   d={key:di.key,remaining:remaining,streak:(d.key===yKey?(d.streak||1)+1:1)};}
+  else if(remaining<d.remaining)d.remaining=remaining;
+  localStorage.setItem("spendafortune.daily",JSON.stringify(d));}
+ renderAll();showResult(rank);
+}
+let receiptURL="";
+function drawReceipt(rank){
+ const t=T[lang],di=dailyInfo();
+ const rows=ITEMS.filter(i=>counts[i.id]).map(i=>({i,n:counts[i.id],sum:i.price*counts[i.id]}))
+  .sort((a,b)=>b.sum-a.sum);
+ const W=800,rowH=44,H=430+rows.length*rowH+190;
+ const c=document.createElement("canvas");c.width=W;c.height=H;
+ const x=c.getContext("2d");
+ x.fillStyle="#fffdf4";x.fillRect(0,0,W,H);
+ x.fillStyle="#222";x.textAlign="center";
+ x.font="900 44px system-ui,sans-serif";x.fillText("💸 SPEND A FORTUNE JP",W/2,70);
+ x.font="700 26px system-ui,sans-serif";
+ x.fillText((mode==="daily"?"DAILY #"+di.no:"FREE")+" · "+t.receipt,W/2,112);
+ x.font="900 92px system-ui,sans-serif";x.fillStyle="#b8860b";
+ x.fillText(rank==="SS"?"SS":rank,W/2,212);
+ x.fillStyle="#222";x.font="700 30px system-ui,sans-serif";
+ x.fillText(t.remaining+" "+fmt(remaining),W/2,262);
+ x.font="600 24px system-ui,sans-serif";x.fillStyle="#555";
+ x.fillText(t.time+" "+finalTime.toFixed(1)+"s · "+gridEmoji(),W/2,302);
+ x.strokeStyle="#999";x.setLineDash([8,8]);x.beginPath();x.moveTo(50,332);x.lineTo(W-50,332);x.stroke();
+ x.setLineDash([]);x.font="600 25px ui-monospace,monospace";x.fillStyle="#222";
+ let y=382;
+ for(const r of rows){
+  let name=r.i.emo+" "+(lang==="ja"?r.i.ja:r.i.en)+" ×"+r.n;const price=fmt(r.sum);
+  let fs=25;x.font="600 "+fs+"px ui-monospace,monospace";
+  while(fs>17&&x.measureText(name).width+x.measureText(price).width>W-150){
+   fs-=1;x.font="600 "+fs+"px ui-monospace,monospace";}
+  while(name.length>4&&x.measureText(name).width+x.measureText(price).width>W-150)
+   name=name.slice(0,-2)+"…";
+  x.textAlign="left";x.fillText(name,60,y);
+  x.textAlign="right";x.fillText(price,W-60,y);y+=rowH;
+ }
+ x.strokeStyle="#999";x.setLineDash([8,8]);x.beginPath();x.moveTo(50,y-18);x.lineTo(W-50,y-18);x.stroke();
+ x.setLineDash([]);x.font="900 30px ui-monospace,monospace";
+ x.textAlign="left";x.fillText(t.total,60,y+32);
+ x.textAlign="right";x.fillText(fmt(budget-remaining),W-60,y+32);
+ x.textAlign="center";x.font="700 26px system-ui,sans-serif";x.fillStyle="#555";
+ x.fillText(t.thank,W/2,y+92);
+ x.font="600 22px system-ui,sans-serif";
+ x.fillText("kurimob-cmd.github.io/SpendAFortuneJP",W/2,y+132);
+ return c;
+}
+function showResult(rank){
+ const t=T[lang],di=dailyInfo();
+ $("rankBig").textContent=rank;
+ $("resultTitle").textContent=t.titles[rank];
+ const totalItems=Object.values(counts).reduce((a,b)=>a+b,0);
+ $("resultStats").innerHTML=
+  t.remaining+" <b>"+fmt(remaining)+"</b> ("+subText(remaining)+")<br>"+
+  t.spent+" "+fmt(budget-remaining)+" · "+t.items+" "+totalItems+" · "+t.time+" "+finalTime.toFixed(1)+"s<br>"+
+  gridEmoji();
+ const c=drawReceipt(rank);
+ receiptURL=c.toDataURL("image/png");
+ $("receiptImg").src=receiptURL;
+ $("againBtn").textContent=t.again;$("saveBtn").textContent=t.save;
+ $("shareBtn").textContent=t.share;$("copyBtn").textContent=t.copy;$("closeBtn").textContent=t.close;
+ $("live").textContent=t.titles[rank]+" "+t.remaining+" "+fmt(remaining);
+ const dlg=$("resultDlg");if(!dlg.open)dlg.showModal();
+}
+function shareText(){
+ const di=dailyInfo();
+ return T[lang].shareText(mode==="daily"?"DAILY #"+di.no:"FREE",rankOf(remaining),remaining,gridEmoji());
+}
+$("againBtn").onclick=()=>{$("resultDlg").close();reset();};
+$("closeBtn").onclick=()=>$("resultDlg").close();
+$("saveBtn").onclick=()=>{
+ const a=document.createElement("a");a.href=receiptURL;
+ a.download="spend-a-fortune-receipt.png";a.click();
+};
+$("shareBtn").onclick=()=>{
+ const url="https://kurimob-cmd.github.io/SpendAFortuneJP/";
+ window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(shareText())+
+  "&url="+encodeURIComponent(url),"_blank","noopener");
+};
+$("copyBtn").onclick=async()=>{
+ const url="https://kurimob-cmd.github.io/SpendAFortuneJP/";
+ try{await navigator.clipboard.writeText(shareText()+"\n"+url);
+  $("copyBtn").textContent=T[lang].copied;
+  setTimeout(()=>$("copyBtn").textContent=T[lang].copy,1600);}catch(e){}
+};
+reset();
+</script>
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6eab04615e0d4e8c944a2d7a89e90d4f"}'></script>
+</body></html>
